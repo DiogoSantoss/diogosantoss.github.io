@@ -11,7 +11,7 @@
 // - Keepalives tick quietly along every session.
 // It draws no text: only the routers, their ASNs, and the dots and waves of the routing traffic.
 // Elements passed in `masks` keep the mesh out from under them entirely (the gear sketch on phones).
-import { startAscii } from "./grid.js?v=20261135";
+import { startAscii } from "./grid.js?v=20261210";
 
 const BG = "#0b0c0e";
 const INK = (a) => `rgba(233,235,238,${a})`;
@@ -135,25 +135,28 @@ function hijack(g) {
   victim.hijack = { from, t: g.t };
 }
 
-// How bright the mesh is in each cell: full in the open, and darker the closer it gets to the centre of a
-// block of text, so the lines fade into the back of the text. Each block gets an oval a bit larger than it.
+// How bright the mesh is in each cell: full in the open, almost off behind a block of text and a little
+// around it, then a soft edge back to full. So no line or ASN ever runs behind a word, even at the sides.
 // The work gallery fades as one block: it does not move when its cards scroll, so scrolling costs nothing here
 const TEXT = ".content, .pages, .webring, [data-fade]";
+const EDGE = 8, SOFT_X = 48, SOFT_Y = 32; // px: dark margin around a block, then the width of the soft edge
 function fadeMap(g) {
   const rects = [...document.querySelectorAll(TEXT)].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
-  const out = new Float32Array(g.cols * g.rows);
+  const out = new Float32Array(g.cols * g.rows).fill(1);
   const smooth = (t) => t * t * (3 - 2 * t);
-  for (let y = 0; y < g.rows; y++)
-    for (let x = 0; x < g.cols; x++) {
-      const px = (x + 0.5) * g.cw, py = (y + 0.5) * g.ch;
-      let f = 1;
-      for (const r of rects) {
-        // 0 at the centre of the block, 1 on an oval just outside it
-        const e = Math.hypot((px - (r.left + r.right) / 2) / (r.width / 2 + 56), (py - (r.top + r.bottom) / 2) / (r.height / 2 + 40));
-        if (e < 1) f = Math.min(f, 0.03 + 0.97 * smooth(e) ** 1.5);
+  for (const r of rects) {
+    const x0 = Math.max(0, Math.floor((r.left - EDGE - SOFT_X) / g.cw)), x1 = Math.min(g.cols - 1, Math.ceil((r.right + EDGE + SOFT_X) / g.cw));
+    const y0 = Math.max(0, Math.floor((r.top - EDGE - SOFT_Y) / g.ch)), y1 = Math.min(g.rows - 1, Math.ceil((r.bottom + EDGE + SOFT_Y) / g.ch));
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const px = (x + 0.5) * g.cw, py = (y + 0.5) * g.ch;
+        // 0 inside the block and its dark margin, 1 at the outer end of the soft edge
+        const u = Math.max(0, r.left - px, px - r.right) - EDGE, v = Math.max(0, r.top - py, py - r.bottom) - EDGE;
+        const e = Math.min(1, Math.hypot(Math.max(0, u) / SOFT_X, Math.max(0, v) / SOFT_Y));
+        const i = y * g.cols + x;
+        out[i] = Math.min(out[i], 0.03 + 0.97 * smooth(e));
       }
-      out[y * g.cols + x] = f;
-    }
+  }
   return out;
 }
 // when the text changes (a new page), the fade eases to its new shape instead of jumping

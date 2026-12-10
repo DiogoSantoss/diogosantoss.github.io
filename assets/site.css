@@ -91,7 +91,9 @@ li.hot .what, li.hot .what b, li.hot .when { color: var(--req); }
 
 /* work: a gallery of cards, each with a live 3D scene drawn by one shared renderer (#works) */
 /* the canvas lives inside the gallery: above the cards, below each scene's HTML labels */
-#works { z-index: 3; pointer-events: none; }
+/* it scrolls with the cards (gallery.js moves it back to the visible part each frame), so on phones,
+   where scrolling runs ahead of JavaScript, the scenes do not lag behind their cards */
+#works { position: absolute; inset: auto; left: 0; top: 0; z-index: 3; pointer-events: none; }
 .gallery { left: 10vw; right: 10vw; width: auto; top: 84px; transform: none; padding: 0 0 24px; max-height: calc(100vh - 84px - 116px); max-height: calc(100dvh - 84px - 116px); }
 .gallery > h2:first-of-type { margin-top: 14px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
