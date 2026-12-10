@@ -4,7 +4,7 @@
 // A scene is built only when its card comes near the screen, one per task, so loading the page
 // never blocks the main thread for long. Returns { stop }; app.js calls it when the visitor leaves the page.
 import * as THREE from "../vendor/three.js?v=0187b";
-import { SCENES, makeKit } from "./scenes.js?v=20261210";
+import { SCENES, makeKit } from "./scenes.js?v=20261211";
 
 export function startGallery({ canvas, root }) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

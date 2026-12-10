@@ -43,7 +43,7 @@ a:hover, a:focus-visible { color: var(--req); outline: none; }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } }
 /* the page links stay on top of everything, on every page */
-.pages { position: fixed; z-index: 10; top: 18px; left: 10vw; display: flex; gap: 18px; padding: 9px var(--pad); color: var(--dim); }
+.pages { position: fixed; z-index: 10; top: 18px; left: 50%; transform: translateX(-50%); width: max-content; display: flex; gap: 18px; padding: 9px var(--pad); color: var(--dim); }
 .pages a { color: var(--mid); }
 .pages a[aria-current] { color: var(--ink); }
 .pages a[aria-current]::before { content: "▸ "; color: var(--req); }
@@ -142,7 +142,7 @@ a.card:hover .what { color: var(--req); }
 @media (max-width: 760px) {
   body { font-size: 14px; }
   :root { --pad: 18px; }
-  .pages { top: 12px; left: 14px; right: 14px; padding: 9px var(--pad); }
+  .pages { top: 12px; padding: 9px var(--pad); }
   .content { left: 14px; right: 14px; width: auto; max-height: calc(100vh - 210px); max-height: calc(100dvh - 210px); }
   .webring { bottom: 12px; }
   .badges { bottom: 50px; }
