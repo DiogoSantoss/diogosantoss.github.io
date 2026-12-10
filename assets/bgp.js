@@ -11,7 +11,7 @@
 // - Keepalives tick quietly along every session.
 // It draws no text: only the routers, their ASNs, and the dots and waves of the routing traffic.
 // Elements passed in `masks` keep the mesh out from under them entirely (the gear sketch on phones).
-import { startAscii } from "./grid.js?v=20261211";
+import { startAscii } from "./grid.js?v=20261212";
 
 const BG = "#0b0c0e";
 const INK = (a) => `rgba(233,235,238,${a})`;
@@ -135,11 +135,12 @@ function hijack(g) {
   victim.hijack = { from, t: g.t };
 }
 
-// How bright the mesh is in each cell: full in the open, almost off behind a block of text and a little
-// around it, then a soft edge back to full. So no line or ASN ever runs behind a word, even at the sides.
+// How bright the mesh is in each cell: full in the open, very dim behind a block of text, with a wide,
+// gentle edge between the two. The edge starts in the block's padding, so the text itself stays on the dim part.
 // The work gallery fades as one block: it does not move when its cards scroll, so scrolling costs nothing here
 const TEXT = ".content, .pages, .webring, [data-fade]";
-const EDGE = 8, SOFT_X = 48, SOFT_Y = 32; // px: dark margin around a block, then the width of the soft edge
+const DIM = 0.1; // brightness behind the text
+const EDGE = -12, SOFT_X = 160, SOFT_Y = 96; // px: where the edge starts (inside the block), then its width
 function fadeMap(g) {
   const rects = [...document.querySelectorAll(TEXT)].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
   const out = new Float32Array(g.cols * g.rows).fill(1);
@@ -150,11 +151,11 @@ function fadeMap(g) {
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const px = (x + 0.5) * g.cw, py = (y + 0.5) * g.ch;
-        // 0 inside the block and its dark margin, 1 at the outer end of the soft edge
-        const u = Math.max(0, r.left - px, px - r.right) - EDGE, v = Math.max(0, r.top - py, py - r.bottom) - EDGE;
-        const e = Math.min(1, Math.hypot(Math.max(0, u) / SOFT_X, Math.max(0, v) / SOFT_Y));
+        // signed distance from where the edge starts, in widths of the edge: below 0 inside, 1 at its outer end
+        const u = (Math.max(r.left - px, px - r.right) - EDGE) / SOFT_X, v = (Math.max(r.top - py, py - r.bottom) - EDGE) / SOFT_Y;
+        const e = Math.min(1, Math.hypot(Math.max(0, u), Math.max(0, v)));
         const i = y * g.cols + x;
-        out[i] = Math.min(out[i], 0.03 + 0.97 * smooth(e));
+        out[i] = Math.min(out[i], DIM + (1 - DIM) * smooth(e));
       }
   }
   return out;
